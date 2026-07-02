@@ -69,19 +69,21 @@ function AppLayout() {
   const currentLabel = currentItem ? currentItem.label : "Dashboard"
 
   return (
-    <SidebarProvider defaultOpen={true}>
+    <div className="bg-gradient-to-tl from-primary/20 to-background">
+
+    <SidebarProvider defaultOpen={true} >
       {/* Dialog for Profile Details wrapped as root-level handler */}
       <Dialog>
-        <Sidebar className="border-r border-sidebar-border bg-sidebar select-none">
+        <Sidebar collapsible="icon" className="border-0! backdrop-blur-2xl shadow-2xl bg-sidebar/20 [&>div]:bg-transparent select-none p-2">
 
           {/* Logo / Profile Trigger */}
-          <SidebarHeader className="h-14">
+          <SidebarHeader className=" h-14 group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center">
             <DialogTrigger asChild>
-              <button className="flex w-full items-center gap-3 rounded-xl text-left border border-transparent hover:border-primary/20 hover:bg-primary/5 group transition-all duration-300 cursor-pointer outline-none">
-                <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/30 group-hover:border-primary/60 group-hover:bg-primary/20 transition-all duration-300 shadow-sm shadow-primary/5">
+              <button className="flex w-full items-center gap-3 rounded-xl text-left border border-transparent hover:border-primary/20 hover:bg-primary/5 group transition-all duration-300 cursor-pointer outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
+                <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/30 group-hover:border-primary/60 group-hover:bg-primary/20 transition-all duration-300 shadow-sm shadow-primary/5 group-data-[collapsible=icon]:size-8">
                   <Zap className="text-primary fill-primary/10 group-hover:scale-110 transition-transform duration-300" />
                 </div>
-                <div className="flex flex-col truncate">
+                <div className="flex flex-col truncate group-data-[collapsible=icon]:hidden">
                   <span className="font-bold text-sm tracking-wider text-foreground group-hover:text-primary transition-colors duration-300">
                     RATACHU
                   </span>
@@ -93,47 +95,33 @@ function AppLayout() {
             </DialogTrigger>
           </SidebarHeader>
 
-          {/* <SidebarSeparator /> */}
-          <Separator />
 
           {/* Navigation Links */}
-          <SidebarContent className="pt-5 space-y-2">
-            <SidebarMenu className="space-y-2 px-2">
+          <SidebarContent className="space-y-2 w-full mt-2 ">
+            <SidebarMenu className="space-y-2  bg-sidebar/20 py-2 ">
               {navItems.map((item) => {
                 const Icon = item.icon
                 const isActive = currentPath === item.to || (item.to !== "/app" && currentPath.startsWith(item.to))
                 return (
-                  <SidebarMenuItem key={item.to} className="">
-                    <SidebarMenuButton asChild size="default" className="relative group/btn font-sans overflow-hidden">
+                  <SidebarMenuItem key={item.to} className="mx-auto w-full">
+                    <SidebarMenuButton asChild size="default" className="bg-sgreen-400 relative group/btn font-sans overflow-hidden">
                       <Link
                         to={item.to}
                         activeProps={{
-                          className: "bg-secondary text-foreground font-bold pl-3!",
+                          className: "bg-secondary text-foreground font-bold ",
                         }}
                         inactiveProps={{
-                          className: "text-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground pl-3",
+                          className: "text-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground ",
                         }}
-                        className="flex w-full items-center gap-3 transition-all duration-200"
+                        className="flex w-full items-center gap-3 transition-all duration-200 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
                       >
                         <div className={cn("flex items-center justify-center transition-transform duration-200 group-hover/btn:scale-110 p-1  rounded-sm", isActive ? 'bg-primary' : '')}>
-                          <Icon size={10} className={cn(isActive ? 'text-foreground' : 'text-muted-foreground group-hover/btn:text-foreground')} />
-                          {/* <Icon size={10} className={ `${isActive ? "text-background bg-primary" : "text-muted-foreground group-hover/btn:text-foreground"}`} /> */}
+                          <Icon size={10} className={cn(isActive ? 'text-foreground' : 'text-foreground group-hover/btn:text-foreground')} />
                         </div>
-                        {/* <div
-                            className={cn(
-                              "p-1 rounded-md transition-colors",
-                              location.pathname === item.url ? "bg-primary text-primary-foreground"
-                                : "text-muted-foreground group-hover:text-primary",
-                            )}
-                          >
-                            <item.icon size={16} />
-                          </div> */}
-                        <span className="text-xs tracking-wider uppercase font-medium">
+                        <span className="text-xs tracking-wider uppercase font-medium group-data-[collapsible=icon]:hidden">
                           {item.label}
                         </span>
 
-                        {/* Glow effect on hover */}
-                        {/* <span className="absolute inset-y-0 right-0 w-1 bg-primary/20 scale-y-0 group-hover/btn:scale-y-100 transition-transform duration-200" /> */}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -143,17 +131,16 @@ function AppLayout() {
           </SidebarContent>
 
           {/* <SidebarSeparator /> */}
-          <Separator />
 
           {/* Footer User Widget */}
-          <SidebarFooter className="p-3 mt-auto">
+          <SidebarFooter className="bg-background/20 backdrop-blur-2xl rounded-md p-3 mt-auto group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center">
             <DialogTrigger asChild>
-              <div className="flex w-full items-center gap-3 rounded-lg p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 cursor-pointer group">
+              <div className="flex w-full items-center gap-3 rounded-lg p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 cursor-pointer group group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:gap-0">
                 <Avatar className="size-8 rounded-lg border border-border group-hover:border-primary/30 transition-colors">
                   <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Ash Ketchum" />
                   <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">AK</AvatarFallback>
                 </Avatar>
-                <div className="flex flex-col truncate text-left">
+                <div className="flex flex-col truncate text-left group-data-[collapsible=icon]:hidden">
                   <span className="text-xs font-bold truncate">Ash Ketchum</span>
                   <span className="text-[10px] text-muted-foreground truncate">ash@ratachu.io</span>
                 </div>
@@ -174,7 +161,7 @@ function AppLayout() {
             </DialogDescription>
           </DialogHeader>
 
-          <Separator className="bg-border/60" />
+          {/* <Separator className="bg-border/60" /> */}
 
           {/* User Details Layout */}
           <div className="flex flex-col items-center py-4 space-y-4">
@@ -217,7 +204,7 @@ function AppLayout() {
             </div>
           </div>
 
-          <Separator className="bg-border/60" />
+          {/* <Separator className="bg-border/60" /> */}
 
           {/* Action Footer */}
           <div className="flex items-center justify-between gap-3 pt-2">
@@ -235,10 +222,10 @@ function AppLayout() {
       </Dialog>
 
       {/* Main Container */}
-      <SidebarInset className="flex flex-col min-h-screen bg-background">
+      <SidebarInset className="flex flex-col min-h-screen bg-transparent  ">
 
         {/* Sticky App Header */}
-        <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-background/80 backdrop-blur-md px-4 select-none">
+        <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-transparent backdrop-blur-md px-4 select-none">
           <div className="flex items-center gap-3">
             <SidebarTrigger className="hover:bg-accent hover:text-accent-foreground border border-transparent hover:border-border/60 rounded-lg p-1.5 transition-all" />
 
@@ -279,13 +266,14 @@ function AppLayout() {
           </div>
         </header>
 
-        <Separator />
+        {/* <Separator /> */}
 
         {/* Content Outlet with premium fade transition */}
-        <main className="flex-1 p-4 md:p-6 overflow-y-auto animate-in fade-in duration-300">
+        <main className="flex-1 p-4 md:p-6 overflow-y-auto animate-in fade-in duration-300 ">
           <Outlet />
         </main>
       </SidebarInset>
     </SidebarProvider>
+    </div>
   )
 }
