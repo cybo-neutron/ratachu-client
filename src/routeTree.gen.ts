@@ -19,6 +19,7 @@ import { Route as PublicBlogsRouteImport } from './routes/_public/blogs'
 import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as AppKnowledgeBaseIndexRouteImport } from './routes/app/knowledge-base/index'
 import { Route as AppAgentsIndexRouteImport } from './routes/app/agents/index'
+import { Route as AppKnowledgeBaseIdRouteImport } from './routes/app/knowledge-base/$id'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/app',
@@ -69,6 +70,11 @@ const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   path: '/agents/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppKnowledgeBaseIdRoute = AppKnowledgeBaseIdRouteImport.update({
+  id: '/knowledge-base/$id',
+  path: '/knowledge-base/$id',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/app/': typeof AppIndexRoute
+  '/app/knowledge-base/$id': typeof AppKnowledgeBaseIdRoute
   '/app/agents/': typeof AppAgentsIndexRoute
   '/app/knowledge-base/': typeof AppKnowledgeBaseIndexRoute
 }
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/auth/register': typeof AuthRegisterRoute
   '/': typeof PublicIndexRoute
   '/app': typeof AppIndexRoute
+  '/app/knowledge-base/$id': typeof AppKnowledgeBaseIdRoute
   '/app/agents': typeof AppAgentsIndexRoute
   '/app/knowledge-base': typeof AppKnowledgeBaseIndexRoute
 }
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/auth/register': typeof AuthRegisterRoute
   '/_public/': typeof PublicIndexRoute
   '/app/': typeof AppIndexRoute
+  '/app/knowledge-base/$id': typeof AppKnowledgeBaseIdRoute
   '/app/agents/': typeof AppAgentsIndexRoute
   '/app/knowledge-base/': typeof AppKnowledgeBaseIndexRoute
 }
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/app/'
+    | '/app/knowledge-base/$id'
     | '/app/agents/'
     | '/app/knowledge-base/'
   fileRoutesByTo: FileRoutesByTo
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/'
     | '/app'
+    | '/app/knowledge-base/$id'
     | '/app/agents'
     | '/app/knowledge-base'
   id:
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
     | '/auth/register'
     | '/_public/'
     | '/app/'
+    | '/app/knowledge-base/$id'
     | '/app/agents/'
     | '/app/knowledge-base/'
   fileRoutesById: FileRoutesById
@@ -219,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/knowledge-base/$id': {
+      id: '/app/knowledge-base/$id'
+      path: '/knowledge-base/$id'
+      fullPath: '/app/knowledge-base/$id'
+      preLoaderRoute: typeof AppKnowledgeBaseIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -240,12 +259,14 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 
 interface AppRouteRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppKnowledgeBaseIdRoute: typeof AppKnowledgeBaseIdRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
   AppKnowledgeBaseIndexRoute: typeof AppKnowledgeBaseIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppKnowledgeBaseIdRoute: AppKnowledgeBaseIdRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
   AppKnowledgeBaseIndexRoute: AppKnowledgeBaseIndexRoute,
 }
