@@ -10,7 +10,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import {
@@ -22,7 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useTheme } from "@/components/theme-provider"
 import {
@@ -39,10 +38,13 @@ import {
   User,
   Shield,
   Activity,
-  Cpu,
   LibraryBig,
+  Loader2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/hooks/useAuthStore"
+import { useNavigate } from "@tanstack/react-router"
+import { toast } from "sonner"
 
 export const Route = createFileRoute('/app')({
   component: AppLayout,
@@ -51,6 +53,43 @@ export const Route = createFileRoute('/app')({
 function AppLayout() {
   const { theme, setTheme } = useTheme()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { user, isAuthenticated, isLoading, logout } = useAuthStore()
+
+  React.useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate({ to: '/auth/login' })
+    }
+  }, [isLoading, isAuthenticated, navigate])
+
+  const handleSignOut = async () => {
+    try {
+      await logout()
+      toast.success('Logged out successfully')
+      navigate({ to: '/auth/login' })
+    } catch {
+      toast.error('Logout failed')
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return null
+  }
+
+  const userInitials = user
+    ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase()
+    : "U"
+  const userFullName = user ? `${user.firstName} ${user.lastName}` : "User"
+  const userEmail = user?.email || "user@example.com"
+  const userAvatar = user?.avatarUrl || ""
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark")
@@ -139,12 +178,12 @@ function AppLayout() {
               <DialogTrigger asChild>
                 <div className="flex w-full items-center gap-3 rounded-lg p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 cursor-pointer group group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:gap-0">
                   <Avatar className="size-8 rounded-lg border border-border group-hover:border-primary/30 transition-colors">
-                    <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Ash Ketchum" />
-                    <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">AK</AvatarFallback>
+                    <AvatarImage src={userAvatar} alt={userFullName} />
+                    <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{userInitials}</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col truncate text-left group-data-[collapsible=icon]:hidden">
-                    <span className="text-xs font-bold truncate">Ash Ketchum</span>
-                    <span className="text-[10px] text-muted-foreground truncate">ash@ratachu.io</span>
+                    <span className="text-xs font-bold truncate">{userFullName}</span>
+                    <span className="text-[10px] text-muted-foreground truncate">{userEmail}</span>
                   </div>
                 </div>
               </DialogTrigger>
@@ -169,8 +208,8 @@ function AppLayout() {
             <div className="flex flex-col items-center py-4 space-y-4">
               <div className="relative">
                 <Avatar className="size-20 border-2 border-primary/40 p-0.5 shadow-md shadow-primary/5">
-                  <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&h=160" className="rounded-full object-cover" />
-                  <AvatarFallback className="bg-primary/10 text-primary text-lg font-bold">AK</AvatarFallback>
+                  <AvatarImage src={userAvatar} className="rounded-full object-cover" />
+                  <AvatarFallback className="bg-primary/10 text-primary text-lg font-bold">{userInitials}</AvatarFallback>
                 </Avatar>
                 <div className="absolute bottom-0 right-0 rounded-full bg-primary p-1.5 border border-background shadow-sm">
                   <Sparkles className="size-3.5 text-black" />
@@ -178,8 +217,8 @@ function AppLayout() {
               </div>
 
               <div className="text-center space-y-1">
-                <h3 className="font-bold text-lg tracking-wider text-foreground">Ash Ketchum</h3>
-                <p className="text-xs text-muted-foreground font-medium">ash@ratachu.io</p>
+                <h3 className="font-bold text-lg tracking-wider text-foreground">{userFullName}</h3>
+                <p className="text-xs text-muted-foreground font-medium">{userEmail}</p>
 
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 mt-2">
                   <Shield className="size-3 text-primary" />
@@ -215,7 +254,12 @@ function AppLayout() {
                 <span>Activity Log</span>
               </Button>
 
-              <Button variant="destructive" size="sm" className="px-4 font-semibold uppercase tracking-wider text-xs gap-2">
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleSignOut}
+                className="px-4 font-semibold uppercase tracking-wider text-xs gap-2 cursor-pointer"
+              >
                 <LogOut className="size-3.5" />
                 <span>Sign Out</span>
               </Button>

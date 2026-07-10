@@ -25,3 +25,5 @@ dist-ssr
 
 # TanStack Router cache / temp files
 .tanstack
+
+.env
