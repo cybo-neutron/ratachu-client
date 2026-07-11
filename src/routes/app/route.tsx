@@ -50,19 +50,7 @@ import { accountService } from "@/services/account.service"
 import { useAccountStore } from "@/hooks/useAccountStore"
 import { toast } from "sonner"
 import { useQuery } from "@tanstack/react-query"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuPortal,
-} from "@/components/ui/dropdown-menu"
+import CustomDropdown, { type MenuItemType } from "@/components/custom/CustomDropdown"
 
 export const Route = createFileRoute('/app')({
   component: AppLayout,
@@ -165,6 +153,79 @@ function AppLayout() {
   const currentPath = location.pathname
   const currentItem = navItems.find((item) => currentPath.startsWith(item.to))
   const currentLabel = currentItem ? currentItem.label : "Dashboard"
+
+  const dropdownMenuItems: MenuItemType[] = [
+    {
+      type: 'label',
+      className: 'font-normal',
+      Component: (
+        <div className="flex flex-col space-y-1">
+          <p className="text-sm font-medium leading-none">{userFullName}</p>
+          <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
+          {currentAccount && (
+            <p className="text-[10px] uppercase font-bold tracking-widest text-primary mt-1">
+              Active: {currentAccount.name}
+            </p>
+          )}
+        </div>
+      )
+    },
+    {
+      type: 'separator'
+    },
+    {
+      type: 'item',
+      className: 'cursor-pointer',
+      onClickAction: () => setIsProfileOpen(true),
+      Component: (
+        <>
+          <User className="mr-2 h-4 w-4" />
+          <span>Profile</span>
+        </>
+      )
+    },
+    {
+      type: 'submenu',
+      className: 'cursor-pointer',
+      Component: (
+        <>
+          <Building2 className="mr-2 h-4 w-4" />
+          <span>Choose Account</span>
+        </>
+      ),
+      subItems: accountsList.map((acc) => ({
+        type: 'item',
+        className: 'cursor-pointer flex items-center justify-between',
+        onClickAction: () => {
+          setCurrentAccount(acc)
+          toast.success(`Switched to account: ${acc.name}`)
+          navigate({ to: '/app' })
+        },
+        Component: (
+          <>
+            <span>{acc.name}</span>
+            {currentAccount?.id === acc.id && (
+              <CheckIcon className="ml-2 h-4 w-4 text-primary" />
+            )}
+          </>
+        )
+      }))
+    },
+    {
+      type: 'separator'
+    },
+    {
+      type: 'item',
+      className: 'cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive',
+      onClickAction: handleSignOut,
+      Component: (
+        <>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Sign Out</span>
+        </>
+      )
+    }
+  ]
 
   return (
     <div className="">
@@ -367,68 +428,18 @@ function AppLayout() {
                 <span className="sr-only">Toggle theme</span>
               </Button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <CustomDropdown
+                TriggerComponent={
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full border border-border hover:border-primary/30 transition-colors p-0 cursor-pointer overflow-hidden outline-none">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={userAvatar} alt={userFullName} />
                       <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{userInitials}</AvatarFallback>
                     </Avatar>
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{userFullName}</p>
-                      <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
-                      {currentAccount && (
-                        <p className="text-[10px] uppercase font-bold tracking-widest text-primary mt-1">
-                          Active: {currentAccount.name}
-                        </p>
-                      )}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem className="cursor-pointer" onClick={() => setIsProfileOpen(true)}>
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Profile</span>
-                    </DropdownMenuItem>
-                    
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="cursor-pointer">
-                        <Building2 className="mr-2 h-4 w-4" />
-                        <span>Choose Account</span>
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
-                          {accountsList.map((acc) => (
-                            <DropdownMenuItem
-                              key={acc.id}
-                              className="cursor-pointer flex items-center justify-between"
-                              onClick={() => {
-                                setCurrentAccount(acc)
-                                toast.success(`Switched to account: ${acc.name}`)
-                                navigate({ to: '/app' })
-                              }}
-                            >
-                              <span>{acc.name}</span>
-                              {currentAccount?.id === acc.id && (
-                                <CheckIcon className="ml-2 h-4 w-4 text-primary" />
-                              )}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuSubContent>
-                      </DropdownMenuPortal>
-                    </DropdownMenuSub>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive" onClick={handleSignOut}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Sign Out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                }
+                menuItems={dropdownMenuItems}
+                align="end"
+              />
 
 
             </div>
