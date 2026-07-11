@@ -4,22 +4,11 @@ export interface Account {
   id: number;
   name: string;
   isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface AccountUser {
-  id: number;
-  accountId: number;
-  userId: number;
   role: 'admin' | 'manager' | 'user';
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export const accountService = {
-  async getUserAccounts(): Promise<AccountUser[]> {
+  async getUserAccounts(): Promise<Account[]> {
     const response = await axiosInterceptor.get("/v1/accounts/user");
     return response.data;
   },

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useAuthStore } from '@/hooks/useAuthStore'
 import { accountService } from '@/services/account.service'
+import { useAccountStore } from '@/hooks/useAccountStore'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -56,6 +57,7 @@ function RegisterComponent() {
       
       const accounts = await accountService.getUserAccounts()
       if (accounts && accounts.length > 0) {
+        useAccountStore.getState().setCurrentAccount(accounts[0])
         navigate({ to: '/app' })
       } else {
         navigate({ to: '/auth/create-account' })

@@ -40,12 +40,29 @@ import {
   Activity,
   LibraryBig,
   Loader2,
+  Building2,
+  CheckIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuthStore } from "@/hooks/useAuthStore"
 import { useNavigate } from "@tanstack/react-router"
 import { accountService } from "@/services/account.service"
+import { useAccountStore } from "@/hooks/useAccountStore"
 import { toast } from "sonner"
+import { useQuery } from "@tanstack/react-query"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
+} from "@/components/ui/dropdown-menu"
 
 export const Route = createFileRoute('/app')({
   component: AppLayout,
@@ -63,6 +80,7 @@ function AppLayout() {
 
   const { user, isAuthenticated, isLoading, logout } = useAuthStore()
   const [isVerifyingAccount, setIsVerifyingAccount] = React.useState(true)
+  const [isProfileOpen, setIsProfileOpen] = React.useState(false)
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -74,6 +92,12 @@ function AppLayout() {
             if (accounts.length === 0) {
               navigate({ to: '/auth/create-account' })
             } else {
+              // Ensure we have an active account selected in our store
+              const currentAccount = useAccountStore.getState().currentAccount
+              const exists = currentAccount && accounts.some(a => a.id === currentAccount.id)
+              if (!exists) {
+                useAccountStore.getState().setCurrentAccount(accounts[0])
+              }
               setIsVerifyingAccount(false)
             }
           })
@@ -84,9 +108,20 @@ function AppLayout() {
     }
   }, [isLoading, isAuthenticated, navigate])
 
+  const currentAccount = useAccountStore((state) => state.currentAccount)
+  const setCurrentAccount = useAccountStore((state) => state.setCurrentAccount)
+  const clearAccount = useAccountStore((state) => state.clearAccount)
+
+  const { data: accountsList = [] } = useQuery({
+    queryKey: ['userAccounts'],
+    queryFn: () => accountService.getUserAccounts(),
+    enabled: isAuthenticated,
+  })
+
   const handleSignOut = async () => {
     try {
       await logout()
+      clearAccount()
       toast.success('Logged out successfully')
       navigate({ to: '/auth/login' })
     } catch {
@@ -132,11 +167,11 @@ function AppLayout() {
   const currentLabel = currentItem ? currentItem.label : "Dashboard"
 
   return (
-    <div className="bg-linear-to-tl from-primary/20 to-background">
+    <div className="">
 
       <SidebarProvider defaultOpen={true} >
         {/* Dialog for Profile Details wrapped as root-level handler */}
-        <Dialog>
+        <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
           <Sidebar collapsible="icon" className="border-0! backdrop-blur-2xl shadow-2xl bg-sidebar/20 [&>div]:bg-transparent select-none p-2">
 
             {/* Logo / Profile Trigger */}
@@ -331,6 +366,71 @@ function AppLayout() {
                 <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 group-hover/theme:text-indigo-400" />
                 <span className="sr-only">Toggle theme</span>
               </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full border border-border hover:border-primary/30 transition-colors p-0 cursor-pointer overflow-hidden outline-none">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={userAvatar} alt={userFullName} />
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{userInitials}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{userFullName}</p>
+                      <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
+                      {currentAccount && (
+                        <p className="text-[10px] uppercase font-bold tracking-widest text-primary mt-1">
+                          Active: {currentAccount.name}
+                        </p>
+                      )}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem className="cursor-pointer" onClick={() => setIsProfileOpen(true)}>
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="cursor-pointer">
+                        <Building2 className="mr-2 h-4 w-4" />
+                        <span>Choose Account</span>
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                          {accountsList.map((acc) => (
+                            <DropdownMenuItem
+                              key={acc.id}
+                              className="cursor-pointer flex items-center justify-between"
+                              onClick={() => {
+                                setCurrentAccount(acc)
+                                toast.success(`Switched to account: ${acc.name}`)
+                                navigate({ to: '/app' })
+                              }}
+                            >
+                              <span>{acc.name}</span>
+                              {currentAccount?.id === acc.id && (
+                                <CheckIcon className="ml-2 h-4 w-4 text-primary" />
+                              )}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuPortal>
+                    </DropdownMenuSub>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive" onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sign Out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+
             </div>
           </header>
 

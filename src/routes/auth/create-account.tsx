@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useAuthStore } from '@/hooks/useAuthStore'
 import { accountService } from '@/services/account.service'
+import { useAccountStore } from '@/hooks/useAccountStore'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -58,8 +59,16 @@ function CreateAccountComponent() {
   const onSubmit = async (data: CreateAccountFormValues) => {
     setIsCreating(true)
     try {
-      await accountService.createAccount({ name: data.name })
+      const newAccount = await accountService.createAccount({ name: data.name })
       toast.success('Account created successfully!')
+      
+      const joinedAccount = {
+        id: newAccount.id,
+        name: newAccount.name,
+        isActive: newAccount.isActive,
+        role: 'admin' as const,
+      }
+      useAccountStore.getState().setCurrentAccount(joinedAccount)
       navigate({ to: '/app' })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create account'
