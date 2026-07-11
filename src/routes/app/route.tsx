@@ -55,12 +55,18 @@ function AppLayout() {
   const { theme, setTheme } = useTheme()
   const location = useLocation()
   const navigate = useNavigate()
+  const checkAuth = useAuthStore((state) => state.checkAuth)
+
+  React.useEffect(() => {
+    checkAuth()
+  }, [checkAuth])
+
   const { user, isAuthenticated, isLoading, logout } = useAuthStore()
   const [isVerifyingAccount, setIsVerifyingAccount] = React.useState(true)
 
   React.useEffect(() => {
     if (!isLoading) {
-      if (!isAuthenticated) {
+      if (!isAuthenticated && !isVerifyingAccount) {
         navigate({ to: '/auth/login' })
       } else {
         accountService.getUserAccounts()
@@ -126,7 +132,7 @@ function AppLayout() {
   const currentLabel = currentItem ? currentItem.label : "Dashboard"
 
   return (
-    <div className="bg-gradient-to-tl from-primary/20 to-background">
+    <div className="bg-linear-to-tl from-primary/20 to-background">
 
       <SidebarProvider defaultOpen={true} >
         {/* Dialog for Profile Details wrapped as root-level handler */}
