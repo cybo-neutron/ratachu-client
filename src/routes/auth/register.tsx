@@ -2,6 +2,7 @@ import * as React from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useAuthStore } from '@/hooks/useAuthStore'
+import { accountService } from '@/services/account.service'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -52,7 +53,13 @@ function RegisterComponent() {
       toast.dismiss('auto-login')
       
       toast.success('Successfully logged in!')
-      navigate({ to: '/app' })
+      
+      const accounts = await accountService.getUserAccounts()
+      if (accounts && accounts.length > 0) {
+        navigate({ to: '/app' })
+      } else {
+        navigate({ to: '/auth/create-account' })
+      }
     } catch (err: unknown) {
       toast.dismiss('auto-login')
       const message = err instanceof Error ? err.message : 'Registration failed'

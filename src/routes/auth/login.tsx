@@ -2,12 +2,13 @@ import * as React from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useAuthStore } from '@/hooks/useAuthStore'
+import { accountService } from '@/services/account.service'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { Zap, Loader2, KeyRound, Mail } from 'lucide-react'
+import { Zap, Loader2 } from 'lucide-react'
 
 export const Route = createFileRoute('/auth/login')({
   component: LoginComponent,
@@ -38,7 +39,13 @@ function LoginComponent() {
     try {
       await login(data)
       toast.success('Successfully logged in!')
-      navigate({ to: '/app' })
+      
+      const accounts = await accountService.getUserAccounts()
+      if (accounts && accounts.length > 0) {
+        navigate({ to: '/app' })
+      } else {
+        navigate({ to: '/auth/create-account' })
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Login failed'
       toast.error(message)

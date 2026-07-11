@@ -44,6 +44,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useAuthStore } from "@/hooks/useAuthStore"
 import { useNavigate } from "@tanstack/react-router"
+import { accountService } from "@/services/account.service"
 import { toast } from "sonner"
 
 export const Route = createFileRoute('/app')({
@@ -55,10 +56,25 @@ function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, isAuthenticated, isLoading, logout } = useAuthStore()
+  const [isVerifyingAccount, setIsVerifyingAccount] = React.useState(true)
 
   React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      navigate({ to: '/auth/login' })
+    if (!isLoading) {
+      if (!isAuthenticated) {
+        navigate({ to: '/auth/login' })
+      } else {
+        accountService.getUserAccounts()
+          .then((accounts) => {
+            if (accounts.length === 0) {
+              navigate({ to: '/auth/create-account' })
+            } else {
+              setIsVerifyingAccount(false)
+            }
+          })
+          .catch(() => {
+            setIsVerifyingAccount(false)
+          })
+      }
     }
   }, [isLoading, isAuthenticated, navigate])
 
@@ -72,7 +88,7 @@ function AppLayout() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || (isAuthenticated && isVerifyingAccount)) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
