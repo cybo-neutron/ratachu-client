@@ -82,7 +82,7 @@ function RouteComponent() {
 
             {/* Login Button */}
             <Button asChild variant="default" size="sm" className="px-4 font-semibold uppercase tracking-wider">
-              <Link to="/app">Login</Link>
+              <Link to="/auth/login">Login</Link>
             </Button>
           </div>
 

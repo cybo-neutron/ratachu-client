@@ -10,6 +10,7 @@ export interface CreateKnowledgeSourceData {
   metadata?: Record<string, unknown>;
   createdBy: number;
   knowledgeGroupId: number;
+  accountId: number;
 }
 
 export const knowledgeSourceService = {
@@ -23,11 +24,12 @@ export const knowledgeSourceService = {
     return response.data;
   },
 
-  async uploadFile(file: File, groupId: number, createdBy: number) {
+  async uploadFile(file: File, groupId: number, createdBy: number, accountId: number) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("knowledgeGroupId", String(groupId));
     formData.append("createdBy", String(createdBy));
+    formData.append("accountId", String(accountId));
     const response = await axiosInterceptor.post("/v1/knowledge-sources/upload", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

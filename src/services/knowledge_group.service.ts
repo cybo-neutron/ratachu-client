@@ -4,11 +4,14 @@ export interface KnowledgeGroupData {
   name: string;
   description?: string;
   createdBy: number;
+  accountId: number;
 }
 
 export const knowledgeGroupService = {
-  async getAll() {
-    const response = await axiosInterceptor.get("/v1/knowledge-groups");
+  async getAll(accountId?: number) {
+    const response = await axiosInterceptor.get("/v1/knowledge-groups", {
+      params: { accountId },
+    });
     return response.data;
   },
 
@@ -24,6 +27,6 @@ export const knowledgeGroupService = {
 };
 
 export const KNOWLEDGE_GROUP_QUERY_KEYS = {
-  all: () => ["knowledge-groups"] as const,
+  all: (accountId?: number) => ["knowledge-groups", accountId] as const,
   byId: (id: number) => ["knowledge-groups", id] as const,
 };

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/hooks/useAuthStore'
+import { useAccountStore } from '@/hooks/useAccountStore'
 import { knowledgeGroupService, KNOWLEDGE_GROUP_QUERY_KEYS } from '@/services/knowledge_group.service'
 import { knowledgeSourceService, QUERY_KEYS } from '@/services/knowledge_source.service'
 import { AddSourceModal } from '@/components/app/knowledge-base/AddSourceModal'
@@ -19,6 +20,7 @@ function RouteComponent() {
   const { id } = Route.useParams()
   const groupId = Number(id)
   const { user } = useAuthStore()
+  const currentAccount = useAccountStore((state) => state.currentAccount)
   const queryClient = useQueryClient()
 
   const [modalOpen, setModalOpen] = React.useState(false)
@@ -47,33 +49,42 @@ function RouteComponent() {
 
   // ── Mutations ─────────────────────────────────────────────────────────────
   const websiteMutation = useMutation({
-    mutationFn: (data: WebsiteFormValues) =>
-      knowledgeSourceService.create({
+    mutationFn: (data: WebsiteFormValues) => {
+      if (!currentAccount) throw new Error('No active account selected')
+      return knowledgeSourceService.create({
         type: 'website',
         url: data.url,
         name: data.name || data.url,
         createdBy: user!.id,
         knowledgeGroupId: groupId,
-      }),
+        accountId: currentAccount.id,
+      })
+    },
     onSuccess: () => { invalidateSources(); toast.success('Website source added'); closeModal() },
     onError: (e: Error) => toast.error(e.message),
   })
 
   const fileMutation = useMutation({
-    mutationFn: (file: File) => knowledgeSourceService.uploadFile(file, groupId, user!.id),
+    mutationFn: (file: File) => {
+      if (!currentAccount) throw new Error('No active account selected')
+      return knowledgeSourceService.uploadFile(file, groupId, user!.id, currentAccount.id)
+    },
     onSuccess: () => { invalidateSources(); toast.success('File uploaded'); closeModal() },
     onError: (e: Error) => toast.error(e.message),
   })
 
   const blankMutation = useMutation({
-    mutationFn: (data: BlankFormValues) =>
-      knowledgeSourceService.create({
+    mutationFn: (data: BlankFormValues) => {
+      if (!currentAccount) throw new Error('No active account selected')
+      return knowledgeSourceService.create({
         type: 'text',
         name: data.name,
         content: data.content,
         createdBy: user!.id,
         knowledgeGroupId: groupId,
-      }),
+        accountId: currentAccount.id,
+      })
+    },
     onSuccess: () => { invalidateSources(); toast.success('Document created'); closeModal() },
     onError: (e: Error) => toast.error(e.message),
   })

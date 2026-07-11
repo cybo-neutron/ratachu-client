@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { CustomModal } from '@/components/custom/CustomModal'
 import { useAuthStore } from '@/hooks/useAuthStore'
+import { useAccountStore } from '@/hooks/useAccountStore'
 import { knowledgeGroupService, KNOWLEDGE_GROUP_QUERY_KEYS } from '@/services/knowledge_group.service'
 
 export const Route = createFileRoute('/app/knowledge-base/')({
@@ -24,6 +25,7 @@ interface KnowledgeGroupFormValues {
 
 function RouteComponent() {
   const { user } = useAuthStore()
+  const currentAccount = useAccountStore((state) => state.currentAccount)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [isModalOpen, setIsModalOpen] = React.useState(false)
@@ -39,8 +41,8 @@ function RouteComponent() {
 
   // Fetch groups with TanStack Query
   const { data, isLoading } = useQuery({
-    queryKey: KNOWLEDGE_GROUP_QUERY_KEYS.all(),
-    queryFn: () => knowledgeGroupService.getAll(),
+    queryKey: KNOWLEDGE_GROUP_QUERY_KEYS.all(currentAccount?.id),
+    queryFn: () => knowledgeGroupService.getAll(currentAccount?.id),
   })
 
   const groups: any[] = data?.knowledgeGroups ?? []
@@ -49,7 +51,7 @@ function RouteComponent() {
   const createMutation = useMutation({
     mutationFn: knowledgeGroupService.create,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: KNOWLEDGE_GROUP_QUERY_KEYS.all() })
+      queryClient.invalidateQueries({ queryKey: KNOWLEDGE_GROUP_QUERY_KEYS.all(currentAccount?.id) })
       toast.success('Knowledge group created!')
       setIsModalOpen(false)
       reset()
@@ -61,7 +63,13 @@ function RouteComponent() {
 
   const onSubmit = (data: KnowledgeGroupFormValues) => {
     if (!user) return toast.error('You must be logged in')
-    createMutation.mutate({ name: data.name, description: data.description, createdBy: user.id })
+    if (!currentAccount) return toast.error('No active account selected')
+    createMutation.mutate({
+      name: data.name,
+      description: data.description,
+      createdBy: user.id,
+      accountId: currentAccount.id,
+    })
   }
 
   return (
