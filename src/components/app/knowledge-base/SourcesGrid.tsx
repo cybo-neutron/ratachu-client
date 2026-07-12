@@ -10,6 +10,7 @@ interface KnowledgeSourceSchema {
   url?: string
   content?: string
   createdAt: string
+  knowledgeGroupId: number
 }
 
 interface SourcesGridProps {

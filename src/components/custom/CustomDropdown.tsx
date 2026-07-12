@@ -26,6 +26,7 @@ interface CustomDropDownType {
     TriggerComponent: React.ReactNode;
     menuItems: MenuItemType[];
     align?: "start" | "end" | "center";
+    contentClassName?: string;
 }
 
 const renderMenuItem = (item: MenuItemType, index: number) => {
@@ -77,6 +78,7 @@ const CustomDropdown = ({
     TriggerComponent,
     menuItems,
     align = "start",
+    contentClassName = ""
 }: CustomDropDownType) => {
     return (
         <DropdownMenu>
@@ -84,7 +86,7 @@ const CustomDropdown = ({
                 {TriggerComponent}
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align={align}>
+            <DropdownMenuContent align={align} className={contentClassName}>
                 <DropdownMenuGroup>
                     {menuItems.map((item, index) => renderMenuItem(item, index))}
                 </DropdownMenuGroup>

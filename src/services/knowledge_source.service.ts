@@ -24,6 +24,11 @@ export const knowledgeSourceService = {
     return response.data;
   },
 
+  async delete(id: number) {
+    const response = await axiosInterceptor.delete(`/v1/knowledge-sources/${id}`);
+    return response.data;
+  },
+
   async uploadFile(file: File, groupId: number, createdBy: number, accountId: number) {
     const formData = new FormData();
     formData.append("file", file);
